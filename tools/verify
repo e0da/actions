@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+exec python3 tools/local-verification.py \
+  --prepare 'mise trust' --prepare 'mise install' --cleanup 'mise trust --untrust' \
+  --tool-version 'mise --version' --tool-version 'mise exec -- actionlint --version' \
+  --tool-version 'ruby --version' --tool-version 'node --version' --tool-version 'bun --version' \
+  "$@" -- mise run verification-checks

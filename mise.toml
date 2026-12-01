@@ -1,0 +1,12 @@
+[tools]
+"github:rhysd/actionlint" = "1.7.7"
+shellcheck = "0.11.0"
+"github:gitleaks/gitleaks" = "8.30.1"
+
+[tasks.verify]
+description = "Check shared delivery contracts and emit an exact-head receipt"
+run = "sh tools/verify"
+
+[tasks.verification-checks]
+description = "Run the workflow, fixture, and native eval checks"
+run = "sh tools/self-check.sh"

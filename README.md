@@ -4,7 +4,7 @@ Shared CI/CD workflows and custom actions for e0da repos.
 
 ## Local verification
 
-[Run checks locally and publish a verification receipt](docs/local-verification.md).
+Run `mise trust`, `mise install` and `mise run verify` to lint the reusable workflows and run the repository's fixture and native eval checks in a disposable checkout. See the [receipt format and publication command](docs/local-verification.md).
 
 ## Workflows
 
