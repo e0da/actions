@@ -2,6 +2,10 @@
 
 Shared CI/CD workflows and custom actions for e0da repos.
 
+## Local verification
+
+[Run checks locally and publish a verification receipt](docs/local-verification.md).
+
 ## Workflows
 
 ### `ci.yml` — Repository self-CI
