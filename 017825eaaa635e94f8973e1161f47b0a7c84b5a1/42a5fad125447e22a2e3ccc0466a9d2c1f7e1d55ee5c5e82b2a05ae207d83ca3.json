@@ -1,0 +1,44 @@
+{
+  "arch": "arm64",
+  "base": "222bed6a0f73c2cf79987ce734919da9e5693144",
+  "clean": true,
+  "command": [
+    "python3",
+    "tests/local_verification.py"
+  ],
+  "head": "54ada55f2afc7b32cc6cc4156bed24701ec3525b",
+  "history_checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "222bed6a0f73c2cf79987ce734919da9e5693144",
+        "54ada55f2afc7b32cc6cc4156bed24701ec3525b"
+      ],
+      "result": 0
+    },
+    {
+      "command": [
+        "gitleaks",
+        "git",
+        "--redact=100",
+        "--no-banner",
+        "--log-opts=222bed6a0f73c2cf79987ce734919da9e5693144..54ada55f2afc7b32cc6cc4156bed24701ec3525b"
+      ],
+      "result": 0
+    }
+  ],
+  "host": "aero",
+  "platform": "Darwin",
+  "prepare": [],
+  "profile": "e0da-local-v1",
+  "result": 0,
+  "tested_head": "54ada55f2afc7b32cc6cc4156bed24701ec3525b",
+  "tools": {
+    "gitleaks version": "8.30.1",
+    "python3 --version": "Python 3.15.2"
+  },
+  "tree": "017825eaaa635e94f8973e1161f47b0a7c84b5a1",
+  "verified_at": "2026-12-01T23:53:54.151692+00:00"
+}
