@@ -8,20 +8,6 @@ Run `mise trust`, `mise install` and `mise run verify` to lint the reusable work
 
 ## Workflows
 
-### `ci.yml` — Repository self-CI
-
-Runs on pull requests and pushes to `main` in this repository. It validates the
-shared workflow files with `actionlint` and runs the shell fixture suites that
-exercise hosted-drift and runner-manifest behavior. The other `ci-*`,
-`deploy-*`, and `release-*` workflow files remain reusable caller contracts; this
-workflow is the source-repo gate for changes to those contracts.
-
-### `actions-linux-arm64-smoke.yml` — Manual Actions ARC runner proof
-
-Manual `workflow_dispatch` smoke test for the `actions-linux-arm64` ARC scale
-set runner lane. It verifies host identity, Docker socket access, and Linux
-ARM64 container execution.
-
 ### `ci-baseline.yml` — All repos
 
 Checks that apply universally:

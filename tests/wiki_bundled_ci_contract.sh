@@ -2,7 +2,7 @@
 set -eu
 
 workflow=.github/workflows/ci-wiki-bundled.yml
-self_ci=.github/workflows/ci.yml
+local_checks=tools/self-check.sh
 
 if [ ! -f "$workflow" ]; then
   echo "missing workflow: $workflow" >&2
@@ -341,7 +341,7 @@ for fixture in \
   tests/wiki_bundled_link_evidence.sh \
   tests/wiki_verification_minimal_contract.sh
 do
-  if ! grep -F "sh $fixture" "$self_ci" >/dev/null; then
+  if ! grep -F "sh $fixture" "$local_checks" >/dev/null; then
     echo "Actions CI does not run wiki fixture: $fixture" >&2
     exit 1
   fi
