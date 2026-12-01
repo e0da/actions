@@ -1,0 +1,52 @@
+{
+  "arch": "arm64",
+  "base": "222bed6a0f73c2cf79987ce734919da9e5693144",
+  "clean": true,
+  "command": [
+    "mise",
+    "run",
+    "verification-checks"
+  ],
+  "head": "4552449c9121647ab7ebda58f7e8628745eca994",
+  "history_checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "222bed6a0f73c2cf79987ce734919da9e5693144",
+        "4552449c9121647ab7ebda58f7e8628745eca994"
+      ],
+      "result": 0
+    },
+    {
+      "command": [
+        "gitleaks",
+        "git",
+        "--redact=100",
+        "--no-banner",
+        "--log-opts=222bed6a0f73c2cf79987ce734919da9e5693144..4552449c9121647ab7ebda58f7e8628745eca994"
+      ],
+      "result": 0
+    }
+  ],
+  "host": "aero",
+  "platform": "Darwin",
+  "prepare": [
+    "mise trust",
+    "mise install"
+  ],
+  "profile": "e0da-local-v1",
+  "result": 0,
+  "tested_head": "4552449c9121647ab7ebda58f7e8628745eca994",
+  "tools": {
+    "bun --version": "1.4.5",
+    "gitleaks version": "8.30.1",
+    "mise --version": "2026.11.12 macos-arm64 (2026-11-21)",
+    "mise exec -- actionlint --version": "1.7.7\ninstalled by downloading from release page\nbuilt with go1.23.4 compiler for darwin/arm64",
+    "node --version": "v26.13.1",
+    "ruby --version": "ruby 4.0.7 (2026-09-15 revision 229531a6cf) +PRISM [arm64-darwin25]"
+  },
+  "tree": "58c3b8691a9d707f36bb1f7832862da4d90fbe8e",
+  "verified_at": "2026-12-01T23:46:55.598193+00:00"
+}
