@@ -82,43 +82,51 @@ def verify(root, args, command):
         if not clean(checkout):
             raise ValueError("verification checkout started dirty")
 
-        tools = tool_versions(checkout, args.tool_version)
-        scanner_version = run(["gitleaks", "version"], checkout).decode()
-        if scanner_version.removeprefix("v") != GITLEAKS:
-            raise ValueError(f"expected Gitleaks {GITLEAKS}, got {scanner_version}")
-        tools["gitleaks version"] = scanner_version
-        history_checks = [
-            ["git", "diff", "--check", base, head],
-            ["gitleaks", "git", "--redact=100", "--no-banner", f"--log-opts={base}..{head}"],
-        ]
-        for check in history_checks:
-            run_check(checkout, head, check)
-        tested_head = head
-        if args.carry:
-            old = json.loads(args.carry.read_text())
-            expected = {
-                "profile": VERSION, "tree": tree, "tools": tools,
-                "command": command, "result": 0, "clean": True,
+        try:
+            for preparation in args.prepare:
+                run_check(checkout, head, shlex.split(preparation))
+            tools = tool_versions(checkout, args.tool_version)
+            scanner_version = run(["gitleaks", "version"], checkout).decode()
+            if scanner_version.removeprefix("v") != GITLEAKS:
+                raise ValueError(f"expected Gitleaks {GITLEAKS}, got {scanner_version}")
+            tools["gitleaks version"] = scanner_version
+            history_checks = [
+                ["git", "diff", "--check", base, head],
+                ["gitleaks", "git", "--redact=100", "--no-banner", f"--log-opts={base}..{head}"],
+            ]
+            for check in history_checks:
+                run_check(checkout, head, check)
+            tested_head = head
+            if args.carry:
+                old = json.loads(args.carry.read_text())
+                expected = {
+                    "profile": VERSION, "tree": tree, "tools": tools,
+                    "command": command, "result": 0, "clean": True,
+                    "prepare": args.prepare,
+                    "platform": platform.system(), "arch": platform.machine(),
+                }
+                if any(old.get(key) != value for key, value in expected.items()):
+                    raise ValueError("receipt differs in tree, toolchain, platform, or check command")
+                tested_head = old.get("tested_head")
+                if not isinstance(tested_head, str) or not re.fullmatch("[0-9a-f]{40}", tested_head):
+                    raise ValueError("receipt has an invalid tested head")
+            else:
+                run_check(checkout, head, command)
+            if not clean(checkout) or revision(checkout, "HEAD") != head:
+                raise ValueError("checks changed the verification checkout")
+            return {
+                "profile": VERSION, "head": head, "tested_head": tested_head,
+                "tree": tree, "base": base, "tools": tools, "clean": True,
+                "command": command, "result": 0, "prepare": args.prepare,
+                "verified_at": datetime.now(timezone.utc).isoformat(),
+                "host": socket.gethostname().split(".")[0],
                 "platform": platform.system(), "arch": platform.machine(),
+                "history_checks": [{"command": check, "result": 0} for check in history_checks],
             }
-            if any(old.get(key) != value for key, value in expected.items()):
-                raise ValueError("receipt differs in tree, toolchain, platform, or check command")
-            tested_head = old.get("tested_head")
-            if not isinstance(tested_head, str) or not re.fullmatch("[0-9a-f]{40}", tested_head):
-                raise ValueError("receipt has an invalid tested head")
-        else:
-            run_check(checkout, head, command)
-        if not clean(checkout) or revision(checkout, "HEAD") != head:
-            raise ValueError("checks changed the verification checkout")
-        return {
-            "profile": VERSION, "head": head, "tested_head": tested_head,
-            "tree": tree, "base": base, "tools": tools, "clean": True,
-            "command": command, "result": 0,
-            "verified_at": datetime.now(timezone.utc).isoformat(),
-            "host": socket.gethostname().split(".")[0],
-            "platform": platform.system(), "arch": platform.machine(),
-            "history_checks": [{"command": check, "result": 0} for check in history_checks],
-        }
+
+        finally:
+            for cleanup in args.cleanup:
+                run(shlex.split(cleanup), checkout, capture=False)
 
 
 def run_check(checkout, head, command):
@@ -183,6 +191,8 @@ def main():
     parser.add_argument("--base", default="origin/main")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--tool-version", action="append", default=[])
+    parser.add_argument("--prepare", action="append", default=[])
+    parser.add_argument("--cleanup", action="append", default=[])
     parser.add_argument("--carry", type=Path)
     parser.add_argument("--publish-to", metavar="e0da/REPO")
     parser.add_argument("--branch", help="remote PR branch for publication")
