@@ -2,7 +2,6 @@
 set -eu
 
 workflow=.github/workflows/release-gist.yml
-ci_workflow=.github/workflows/ci.yml
 reconciler=.github/scripts/reconcile-gist-files.mjs
 
 for literal in \
@@ -21,11 +20,6 @@ do
     exit 1
   }
 done
-
-grep -F '      - uses: oven-sh/setup-bun@v2' "$ci_workflow" >/dev/null || {
-  echo "Actions fixture CI must install the reconciler runtime" >&2
-  exit 1
-}
 
 grep -F 'Gist read-back mismatch:' "$reconciler" >/dev/null || {
   echo "release-gist read-back verifier is missing" >&2

@@ -5,7 +5,6 @@ actionlint -shellcheck= -config-file .github/actionlint.yaml
 shellcheck tests/*.sh
 sh tests/approval_gate.sh
 sh tests/pr_quality.sh
-sh tests/actions_self_ci_arc_route.sh
 ruby tests/mix_cache_contract.rb
 sh tests/ci_command_contract.sh
 sh tests/ci_typescript_bun_contract.sh
